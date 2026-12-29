@@ -466,8 +466,8 @@ async function renderJobStrip() {
 
 function chatTitleFromTab(tab) {
   const raw = String(tab?.title || "").trim();
-  const stripped = raw.replace(/\s*[-–—|·]\s*(Kimi|kimi\.com)\s*$/i, "").trim();
-  if (!stripped || /^(kimi|kimi\.com)$/i.test(stripped)) return "";
+  const stripped = raw.replace(/\s*[-–—|·]\s*(Kimi|kimi\.(?:com|ai))\s*$/i, "").trim();
+  if (!stripped || /^(kimi|kimi\.(?:com|ai))$/i.test(stripped)) return "";
   return stripped;
 }
 
@@ -519,7 +519,7 @@ async function main() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   tabId = tab && tab.id;
   const url = (tab && tab.url) || "";
-  const onKimi = /kimi\.com/.test(url);
+  const onKimi = /^https:\/\/(?:www\.)?kimi\.(?:com|ai)(?:\/|$)/.test(url);
   const match = url.match(/\/chat\/([0-9a-fA-F-]{16,40})/);
   currentChatId = match ? match[1] : "";
   // The popup can be opened from the task page itself, where this entry is
@@ -533,7 +533,7 @@ async function main() {
     send({ type: "openTasks" }).catch((e) => setError(String(e.message || e)));
   });
   $("btn-open-kimi").addEventListener("click", () => {
-    chrome.tabs.create({ url: "https://www.kimi.com/" }).catch((e) => setError(String(e.message || e)));
+    chrome.tabs.create({ url: "https://www.kimi.ai/" }).catch((e) => setError(String(e.message || e)));
   });
 
   $("btn-goto-all").addEventListener("click", () => {
